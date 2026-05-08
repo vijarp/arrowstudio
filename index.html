@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Electron Flow</title>
+  </head>
+  <body class="bg-[#0c0c14] text-slate-300 overflow-hidden select-none">
+    <div id="app" class="flex flex-col h-screen w-screen overflow-hidden">
+      <!-- Top Bar -->
+      <header class="h-12 border-b border-[#2d2d44] bg-[#1a1a2e] flex items-center justify-between px-4 z-50 shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="w-6 h-6 rounded bg-blue-500 flex items-center justify-center">
+            <svg viewBox="0 0 24 24" fill="white" class="w-4 h-4"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          </div>
+          <h1 class="font-bold text-white tracking-tight text-sm uppercase">FlowStudio</h1>
+        </div>
+        
+        <div class="flex items-center gap-1 bg-[#121222] p-1 rounded-md border border-[#2d2d44]">
+          <button id="tool-select" class="tool-btn active px-3 py-1 rounded text-xs font-medium transition-colors" title="Select Tool">
+            Select
+          </button>
+          <button id="tool-connect" class="tool-btn px-3 py-1 hover:bg-[#2d2d44] rounded text-xs font-medium transition-colors" title="Connect Tool">
+            Connect
+          </button>
+          <button id="tool-pan" class="tool-btn px-3 py-1 hover:bg-[#2d2d44] rounded text-xs font-medium transition-colors" title="Pan Tool">
+            Pan
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div class="flex items-center gap-1 bg-[#121222] px-2 py-1 rounded border border-[#2d2d44] text-[10px] font-mono">
+            <button id="zoom-out" class="hover:text-white">-</button>
+            <span id="zoom-level" class="px-2 text-blue-400">100%</span>
+            <button id="zoom-in" class="hover:text-white">+</button>
+          </div>
+          <button id="btn-export" class="bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] px-3 py-1.5 rounded font-bold uppercase transition-colors">PNG</button>
+          <button id="btn-export-gif" class="bg-blue-600 hover:bg-blue-500 text-white text-[10px] px-3 py-1.5 rounded font-bold uppercase transition-colors">GIF</button>
+          <button id="btn-clear" class="text-slate-500 hover:text-red-400 text-[10px] font-mono uppercase px-2 py-1.5 transition-colors">Clear</button>
+        </div>
+      </header>
+
+      <div class="flex flex-1 overflow-hidden relative">
+        <!-- Left Sidebar -->
+        <aside class="w-60 border-r border-[#2d2d44] bg-[#1a1a2e] flex flex-col z-40 shrink-0">
+          <div class="p-4 border-b border-[#2d2d44]">
+            <h2 class="panel-header-label mb-3">Add Node</h2>
+            <div class="space-y-3">
+              <div class="flex flex-col gap-2">
+                <input id="new-node-name" type="text" placeholder="Enter name..." class="bg-[#0c0c14] border border-[#2d2d44] rounded px-3 py-2 text-xs outline-none focus:border-blue-500" value="New Node">
+                <button id="btn-add-node" class="w-full bg-[#2d2d44] py-2 rounded text-xs font-semibold hover:bg-[#3d3d5a] transition-colors border border-[#3d3d5a]">Place Node</button>
+              </div>
+            </div>
+          </div>
+          
+          <div class="flex-1 overflow-y-auto p-4 custom-scrollbar">
+            <h3 class="panel-header-label mb-3">Library</h3>
+            <div id="node-library" class="grid grid-cols-2 gap-2">
+              <!-- Icons will be injected here -->
+            </div>
+          </div>
+
+          <!-- AI Intelligence -->
+          <div class="p-4 border-t border-[#2d2d44]">
+            <h2 class="panel-header-label mb-3">AI Intelligence</h2>
+            <div class="space-y-2">
+              <button id="btn-ai-capture" class="w-full bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/30 text-blue-400 py-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-2 transition-all group overflow-hidden relative">
+                <span class="relative z-10 font-mono tracking-wider uppercase flex items-center gap-2">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                  AI Capture
+                </span>
+                <div id="ai-progress-bar" class="absolute inset-0 bg-blue-600/40 translate-x-[-100%] transition-transform duration-500"></div>
+              </button>
+              <p class="text-[9px] text-slate-500 font-medium leading-relaxed px-1">
+                Upload a screenshot or sketch of a diagram to auto-generate nodes.
+              </p>
+              <input type="file" id="ai-capture-input" class="hidden" accept="image/*">
+            </div>
+          </div>
+
+          <div class="mt-auto p-4 border-t border-[#2d2d44]">
+            <div class="p-3 bg-blue-900/10 border border-blue-500/20 rounded-lg text-[10px] italic leading-relaxed text-blue-300/70">
+              Double-click nodes to edit. Drag between points to connect. Use Space+Drag to pan.
+            </div>
+          </div>
+        </aside>
+
+        <!-- Canvas Container -->
+        <main class="flex-1 overflow-hidden bg-[#0c0c14] relative cursor-crosshair group" id="viewport">
+          <div id="canvas-grid" class="absolute inset-0 z-0 pointer-events-none"></div>
+          <div id="canvas-wrapper" class="absolute inset-0 origin-top-left transition-none will-change-transform">
+            <svg id="svg-layer" class="absolute inset-0 pointer-events-none w-full h-full overflow-visible"></svg>
+            <div id="nodes-layer" class="absolute inset-0"></div>
+          </div>
+        </main>
+
+        <!-- Right Panel -->
+        <aside class="w-60 border-l border-[#2d2d44] bg-[#1a1a2e] z-40 overflow-y-auto custom-scrollbar shrink-0" id="properties-panel">
+          <div class="p-4">
+            <label class="panel-header-label mb-4 block">Properties</label>
+            <div class="mt-10 text-center">
+              <div class="text-slate-500 text-xs italic">Select an element to see properties</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+    
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
+
